@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rock Paper Scissors</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #121826;
+      color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .game-container {
+      background: #1f2937;
+      padding: 24px 28px;
+      border-radius: 16px;
+      text-align: center;
+      width: 360px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    button.choice {
+      flex: 1;
+      margin: 0 4px;
+      padding: 10px 0;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      background: #4b5563;
+      color: #f9fafb;
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    button.choice:hover {
+      background: #6b7280;
+      transform: translateY(-2px);
+    }
+
+    button.choice:active {
+      transform: translateY(0);
+    }
+
+    .status {
+      margin-bottom: 12px;
+      min-height: 22px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .choices {
+      font-size: 14px;
+      margin-bottom: 16px;
+      color: #e5e7eb;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .scoreboard span {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #111827;
+    }
+
+    #reset-btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #f9fafb;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    #reset-btn:hover {
+      background: #f97373;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Rock • Paper • Scissors</h1>
+    <p class="subtitle">First to 5 points wins. Choose your move!</p>
+
+    <div class="buttons">
+      <button class="choice" data-choice="rock">🪨 Rock</button>
+      <button class="choice" data-choice="paper">📄 Paper</button>
+      <button class="choice" data-choice="scissors">✂️ Scissors</button>
+    </div>
+
+    <div class="status" id="status">Make your move!</div>
+
+    <div class="choices" id="choices">
+      You: — | Computer: —
+    </div>
+
+    <div class="scoreboard">
+      <span id="player-score">You: 0</span>
+      <span id="computer-score">Computer: 0</span>
+    </div>
+
+    <button id="reset-btn">Reset Game</button>
+  </div>
+
+  <script>
+    // DOM elements
+    const buttons = document.querySelectorAll(".choice");
+    const statusEl = document.getElementById("status");
+    const choicesEl = document.getElementById("choices");
+    const playerScoreEl = document.getElementById("player-score");
+    const computerScoreEl = document.getElementById("computer-score");
+    const resetBtn = document.getElementById("reset-btn");
+
+    let playerScore = 0;
+    let computerScore = 0;
+    const winningScore = 5;
+
+    // Random computer choice
+    function getComputerChoice() {
+      const options = ["rock", "paper", "scissors"];
+      const index = Math.floor(Math.random() * options.length);
+      return options[index];
+    }
+
+    // Decide winner of one round
+    function playRound(playerChoice, computerChoice) {
+      if (playerChoice === computerChoice) {
+        return "draw";
+      }
+
+      const wins =
+        (playerChoice === "rock" && computerChoice === "scissors") ||
+        (playerChoice === "paper" && computerChoice === "rock") ||
+        (playerChoice === "scissors" && computerChoice === "paper");
+
+      return wins ? "player" : "computer";
+    }
+
+    function updateScores() {
+      playerScoreEl.textContent = `You: ${playerScore}`;
+      computerScoreEl.textContent = `Computer: ${computerScore}`;
+    }
+
+    function handleChoiceClick(e) {
+      const playerChoice = e.currentTarget.dataset.choice;
+      const computerChoice = getComputerChoice();
+
+      const result = playRound(playerChoice, computerChoice);
+
+      choicesEl.textContent = `You: ${playerChoice} | Computer: ${computerChoice}`;
+
+      if (result === "draw") {
+        statusEl.textContent = "It's a draw!";
+      } else if (result === "player") {
+        playerScore++;
+        statusEl.textContent = "You win this round!";
+      } else {
+        computerScore++;
+        statusEl.textContent = "Computer wins this round!";
+      }
+
+      updateScores();
+      checkWinner();
+    }
+
+    function checkWinner() {
+      if (playerScore >= winningScore || computerScore >= winningScore) {
+        if (playerScore > computerScore) {
+          statusEl.textContent = "🎉 You won the game!";
+        } else {
+          statusEl.textContent = "🤖 Computer won the game!";
+        }
+
+        // Disable buttons after game over
+        buttons.forEach(btn => (btn.disabled = true));
+      }
+    }
+
+    function resetGame() {
+      playerScore = 0;
+      computerScore = 0;
+      updateScores();
+      choicesEl.textContent = "You: — | Computer: —";
+      statusEl.textContent = "Make your move!";
+      buttons.forEach(btn => (btn.disabled = false));
+    }
+
+    // Event listeners
+    buttons.forEach(button => {
+      button.addEventListener("click", handleChoiceClick);
+    });
+
+    resetBtn.addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
